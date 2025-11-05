@@ -1,0 +1,2 @@
+Source Section(s) from Architecture Document: The entire "Core Workflow / Sequence Diagrams" section, including all three Mermaid sequence diagrams (Scan Configuration, Data Collection, Search Operation). [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Core Workflow / Sequence Diagrams section]
+Content Focus: Visual representation of key operational flows.

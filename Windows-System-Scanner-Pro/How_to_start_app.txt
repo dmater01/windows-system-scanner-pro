@@ -1,0 +1,31 @@
+ This process involves running the application, performing a scan, and then checking the output in the GUI, the logs, and the generated
+  report files.
+
+  Step 1: Run the Application
+
+   1. Make sure you are in the project's root directory (C:\pyth\pv\Windows-System-Scanner-Pro\Windows-System-Scanner-Pro).
+   2. If you don't have it active already, activate the Python virtual environment:
+
+   1     .\venv\Scripts\activate
+   3. Run the Streamlit application using the following command. I will execute it for you.
+
+
+  I will now start the application. Your browser should open with the GUI shortly.
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ✓  Shell streamlit run src/app_gui.py (Run the main Streamlit GUI application.)                                                          │
+│                                                                                                                                          │
+│    'streamlit' is not recognized as an internal or external command,                                                                     │
+│                                                                                                                                          │
+│    operable program or batch file.                                                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+✦ It appears the streamlit command is not recognized in your shell's path, which can happen if the virtual environment's scripts directory
+  isn't correctly added to the path.
+
+  Let's try running it as a Python module, which is a more reliable method.
+
+  I will execute the following command to start the application. Your browser should open with the GUI shortly.
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ✓  Shell python -m streamlit run src/app_gui.py (Run the main Streamlit GUI application as a Python module.)                             │
+│                                                                                                                                          │
+│    C:\Python313\python.exe: No module named streamlit                                                                                    │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯

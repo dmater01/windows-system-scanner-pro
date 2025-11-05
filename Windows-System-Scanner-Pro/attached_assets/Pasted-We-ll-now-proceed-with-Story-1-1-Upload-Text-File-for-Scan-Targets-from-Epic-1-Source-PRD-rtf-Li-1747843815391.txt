@@ -1,0 +1,181 @@
+We'll now proceed with Story 1.1: Upload Text File for Scan Targets from Epic 1. [Source: PRD.rtf Line 538]
+
+Goal: Allow the System Engineer to upload a .txt file containing a list of hostnames or IP addresses to define the scan targets.
+
+Here's my approach to implementing this story within our Replit project:
+
+1. Implement UI for File Upload (AC1):
+* File: src/app_gui.py
+* Actions:
+* I'll first add the target source selection mechanism in the sidebar if it's not already there (likely an st.radio or st.selectbox for "Text File," "Domain," "Active Directory").
+* When "Text File" is selected as the source, I will display Streamlit's file uploader widget:
+```python
+# In src/app_gui.py, within the sidebar configuration section
+target_source = st.sidebar.radio(
+"Select Target Source:",
+("Text File", "Domain", "Active Directory"),
+key="target_source_type"
+)
+
+        if st.session_state.target_source_type == "Text File":
+            uploaded_file = st.sidebar.file_uploader(
+                "Upload a .txt file with hostnames/IPs (one per line):",
+                type=["txt"],
+                key="target_file_uploader"
+            )
+        # Placeholder for other source types
+        elif st.session_state.target_source_type == "Domain":
+            st.sidebar.text_input("Domain Name:", key="domain_name_input", disabled=True) # Disabled for this story
+        elif st.session_state.target_source_type == "Active Directory":
+            st.sidebar.text_input("AD Path (optional):", key="ad_path_input", disabled=True) # Disabled for this story
+        ```
+    * This ensures the uploader is contextually shown. [Source: UX_UI.txt Line 22, 60, 64]
+2. Develop File Parsing Logic (AC2):
+* File: src/core_logic/targets.py (I'll create this file if it doesn't exist from Story 0.1).
+* Actions:
+* I will define a function, for example:
+```python
+# In src/core_logic/targets.py
+from typing import List, Optional, IO
+import logging
+
+        logger = logging.getLogger(__name__)
+
+        def parse_target_file(file_io: IO[bytes]) -> List[str]:
+            """Parses an uploaded text file to extract a list of targets."""
+            targets = []
+            try:
+                content = file_io.getvalue().decode('utf-8')
+                lines = content.splitlines()
+                for line in lines:
+                    stripped_line = line.strip()
+                    if stripped_line: # Ignore empty lines after stripping
+                        targets.append(stripped_line)
+                logger.info(f"Successfully parsed {len(targets)} targets from file.")
+            except UnicodeDecodeError as e:
+                logger.error(f"Error decoding file: {e}")
+                raise ValueError("File does not appear to be a valid UTF-8 text file.")
+            except Exception as e:
+                logger.error(f"An unexpected error occurred during file parsing: {e}")
+                raise ValueError(f"Could not process file: {e}")
+            return targets
+        ```
+    * This function handles reading, decoding, splitting by lines, stripping whitespace, and ignoring empty lines.
+3. Integrate Parsing Logic with UI & Manage Target List State (AC3, AC4 part 1):
+* File: src/app_gui.py
+* Actions:
+* When a file is uploaded via st.file_uploader, I'll call the parse_target_file function.
+* The returned list will be stored in st.session_state. I'll also manage a general active_target_list and active_target_source in the session state.
+```python
+# In src/app_gui.py, within the "Text File" conditional block from step 1
+# (Assuming 'logger' is defined from the basic logging setup in Story 0.1)
+# (Assuming 'parse_target_file' is imported from src.core_logic.targets)
+
+        if 'active_target_list' not in st.session_state:
+            st.session_state.active_target_list = []
+        if 'active_target_source' not in st.session_state:
+            st.session_state.active_target_source = None # Will be 'file', 'domain', or 'ad'
+
+        if st.session_state.target_source_type == "Text File":
+            uploaded_file = st.sidebar.file_uploader(
+                "Upload a .txt file with hostnames/IPs (one per line):",
+                type=["txt"],
+                key="target_file_uploader"
+            )
+            if uploaded_file is not None:
+                try:
+                    # from src.core_logic.targets import parse_target_file # Ensure import
+                    parsed_targets = parse_target_file(uploaded_file)
+                    st.session_state.targets_from_file = parsed_targets # Specific storage
+                    
+                    if parsed_targets:
+                        st.session_state.active_target_list = parsed_targets
+                        st.session_state.active_target_source = "file"
+                        # UI Feedback (AC4) will be handled in the next step
+                    else: # File was empty or only whitespace lines
+                        st.session_state.active_target_list = []
+                        st.session_state.active_target_source = "file" # Still selected source
+                        # UI Feedback (AC4) will be handled in the next step
+
+                except ValueError as e: # Catch specific parsing errors
+                    st.session_state.targets_from_file = []
+                    st.session_state.active_target_list = []
+                    st.session_state.active_target_source = "file"
+                    logger.error(f"Error processing uploaded file {uploaded_file.name}: {e}")
+                    # UI Feedback (AC4) will be handled in the next step
+                except Exception as e: # Catch any other unexpected errors
+                    st.session_state.targets_from_file = []
+                    st.session_state.active_target_list = []
+                    st.session_state.active_target_source = "file"
+                    logger.error(f"Unexpected error with file {uploaded_file.name}: {e}", exc_info=True)
+                    # UI Feedback (AC4) will be handled in the next step
+
+        # When the target source changes away from "Text File", we should clear the file-specific targets
+        # This logic might be better placed where target_source_type is set/changes
+        if st.session_state.target_source_type != "Text File" and 'targets_from_file' in st.session_state:
+             if st.session_state.active_target_source == "file": # only clear if it was the active source
+                st.session_state.active_target_list = []
+                st.session_state.active_target_source = None
+             # st.session_state.targets_from_file = [] # Optionally clear the specific list too
+        ```
+4. Implement UI Feedback for File Upload (AC4):
+* File: src/app_gui.py
+* Actions: Building on the above, display messages. I'll use a dedicated area in the sidebar or main panel for status messages related to configuration.
+```python
+# In src/app_gui.py, after the file uploader logic
+# This assumes 'uploaded_file' is the variable from st.file_uploader
+# and it's only processed if uploaded_file is not None in the current run
+
+    # This feedback section should probably be within the "if uploaded_file is not None:" block
+    # or triggered by a change in st.session_state.targets_from_file
+    
+    # A better way: use an expander for feedback in the sidebar
+    with st.sidebar.expander("File Upload Status", expanded=True):
+        if "target_file_uploader" in st.session_state and st.session_state.target_file_uploader is not None:
+            # Access the uploaded file object from session_state if needed, 
+            # or use the 'uploaded_file' variable if it's in the same execution scope
+            current_uploaded_file = st.session_state.target_file_uploader 
+            
+            # We need to ensure parsing happens once per upload, or on demand.
+            # The previous logic snippet tries to parse if uploaded_file is not None.
+            # Let's assume 'st.session_state.last_parse_error' and 'st.session_state.last_parse_success_count'
+            # are set during the parsing attempt.
+
+            if 'last_parse_error_message' in st.session_state and st.session_state.last_parse_error_message:
+                st.error(st.session_state.last_parse_error_message)
+                # Clear it after showing so it doesn't persist misleadingly
+                # st.session_state.last_parse_error_message = None 
+            elif 'last_parse_success_count' in st.session_state and st.session_state.last_parse_success_count is not None:
+                if st.session_state.last_parse_success_count > 0:
+                    st.success(f"{st.session_state.last_parse_success_count} computers loaded from {current_uploaded_file.name}.")
+                else:
+                    st.warning(f"File {current_uploaded_file.name} is empty or contains no valid targets.")
+                # Clear it after showing
+                # st.session_state.last_parse_success_count = None
+
+        else:
+            st.caption("No file uploaded yet, or previous file processing complete.")
+    ```
+    *Actual implementation of this feedback will require careful handling of Streamlit's re-run behavior to show messages appropriately only once after an action.* For now, the core is to try parsing and then use `st.success/warning/error`.
+5. Unit Tests for File Parsing Logic (Part of AC2 validation):
+* File: tests/unit/core_logic/test_targets.py (I'll create this file and __init__.py in tests/unit/core_logic/).
+* Actions:
+* I will write pytest test functions for parse_target_file:
+* test_parse_valid_file(): With multiple lines, some with spaces.
+* test_parse_file_with_empty_lines(): Ensure empty lines are skipped.
+* test_parse_empty_file(): Should return an empty list.
+* test_parse_file_with_decode_error(): (Mock getvalue().decode() to raise UnicodeDecodeError, check if ValueError is raised).
+* I'll use io.BytesIO to simulate uploaded file objects. Example:
+```python
+# In tests/unit/core_logic/test_targets.py
+import pytest
+from io import BytesIO
+from src.core_logic.targets import parse_target_file # Assuming correct import path
+
+        def test_parse_valid_file():
+            content = "host1\n  host2  \n192.168.1.1\n"
+            file_like_object = BytesIO(content.encode('utf-8'))
+            assert parse_target_file(file_like_object) == ["host1", "host2", "192.168.1.1"]
+        # ... more tests
+        ```
+This approach covers the UI elements, backend parsing logic, state management for the target list, user feedback, and unit testing for the parsing utility.

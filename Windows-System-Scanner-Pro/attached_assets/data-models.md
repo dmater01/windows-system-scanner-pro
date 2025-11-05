@@ -1,0 +1,2 @@
+Source Section(s) from Architecture Document: The entire "Data Models" section, covering "Scan Configuration Data," "Collected System Data (Structure within output JSON, per computer)," and "Log Entry Data." [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Data Models section]
+Content Focus: Definitions and conceptual structures of key data entities.

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "windows-scanner-pro"
+version = "0.1.0"
+description = "A Windows system scanner application using Python and Streamlit to collect, analyze, and report on Windows system configuration data."
+readme = "README.md"
+authors = [
+    {name = "Windows Scanner Pro Team"}
+]
+requires-python = ">=3.8"
+dependencies = [
+    "streamlit>=1.20.0",
+    "pandas",
+    "numpy",
+    "scikit-learn>=1.3.2",
+    "plotly>=6.1.1",
+    "matplotlib>=3.7.5",
+    "sqlalchemy>=2.0.41",
+]

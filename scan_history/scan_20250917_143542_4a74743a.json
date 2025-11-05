@@ -1,0 +1,73 @@
+{
+  "scan_id": "20250917_143542_4a74743a",
+  "timestamp": "2025-09-17T14:35:42.146661",
+  "duration_seconds": 24.272341,
+  "configuration": {
+    "scan_local_machine": true,
+    "scan_remote_machines": false,
+    "target_source": null,
+    "targets": [],
+    "credentials": {
+      "password": "****"
+    },
+    "wmi_options": [
+      "s",
+      "o",
+      "p",
+      "m",
+      "d",
+      "l",
+      "n",
+      "c",
+      "b",
+      "a",
+      "u",
+      "v",
+      "r",
+      "u",
+      "h",
+      "e",
+      "y",
+      "g",
+      "t"
+    ],
+    "registry_options": [
+      "winver",
+      "uninstall",
+      "hklm_run",
+      "hkcu_run",
+      "env",
+      "netif",
+      "netparams",
+      "drivers",
+      "hwprofiles",
+      "inet",
+      "secprov",
+      "services",
+      "defender",
+      "components"
+    ],
+    "output_format": "md",
+    "output_filename": "scan_report",
+    "include_timestamp": true,
+    "output_dir": "output_files"
+  },
+  "report_paths": {
+    "json_consolidated_raw": "output_files\\20250917_143542_4a74743a\\scan_report_consolidated_raw.json",
+    "md": "output_files\\20250917_143542_4a74743a\\scan_report_consolidated_detailed.md"
+  },
+  "output_format": "md",
+  "targets": {
+    "total": 1,
+    "successful": 0,
+    "failed": 1,
+    "target_list": [
+      "localhost"
+    ]
+  },
+  "results_summary": {
+    "total_targets": 1,
+    "successful_targets": 0,
+    "targets_with_errors": 1
+  }
+}

@@ -1,0 +1,62 @@
+Story 3.2: Generate Consolidated JSON Report
+Status: Draft
+Story
+As a System Engineer, [Source: PRD.rtf Line 571]
+I want the application to generate a consolidated JSON report containing data from all successfully scanned computers [Source: PRD.rtf Line 571]
+when JSON output is selected. [Source: PRD.rtf Line 571]
+Acceptance Criteria (ACs)
+If "JSON" was selected as the "Export Format" (during scan configuration - Story 2.3) and at least one target computer scan is completed successfully, a single JSON file is created in the output_files/ directory. The filename must be based on the "Output Filename" provided by the user, appended with a .json extension (e.g., user_defined_name.json). [Source: PRD.rtf Line 572, UX_UI.txt Line 23]
+The root of the generated JSON file is a single JSON object (a dictionary). Each top-level key in this root object is the hostname of a successfully scanned computer. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Data Models section, wmi_replace_gui_sydi-wrapper_II.py (implicit from replace_wmi_with_computersystem function)]
+The value associated with each computer hostname key is an object that contains all the collected system data for that computer (e.g., with sub-objects for "wmi" and "registry" information, structured as conceptually defined in the Architecture Document's Data Models section). [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Data Models section]
+Only data from computers that were successfully scanned (i.e., data collection completed without critical errors preventing data retrieval) is included in this consolidated JSON report. Data from failed or unreachable computers is omitted from this specific file.
+The generated JSON file is well-formed, parsable by standard JSON tools, and uses indentation (e.g., 4 spaces) for human readability.
+Feedback is provided to the UI (as part of the overall scan summary - Story 3.1/future summary story) indicating the path to the generated JSON file if successful, or an error if report generation failed. [Source: UX_UI.txt Line 136]
+Tasks / Subtasks
+[ ] Task 1: Enhance ScanOrchestrationService to Aggregate Successful Scan Data (AC2, AC4)
+[ ] 1.1. Modify the ScanOrchestrationService (in src/core_logic/scanner.py) to maintain an in-memory collection (e.g., a dictionary) to store the detailed data result (likely a dictionary itself from DataCollectionEngine) for each successfully processed target computer, keyed by the computer's hostname.
+[ ] 1.2. Ensure that only results from successful scans are added to this collection.
+[ ] Task 2: Implement JSON Report Generation in ReportGenerationService (AC1, AC2, AC3, AC5)
+[ ] 2.1. In src/core_logic/reporting.py, create a function (e.g., generate_consolidated_json_report(all_scanned_data: Dict[str, Any], base_filename: str, output_directory: str)). [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Component View section]
+[ ] 2.2. This function will take the aggregated data (dictionary where keys are hostnames and values are the collected data for that host).
+[ ] 2.3. It should implement or adapt the logic (similar to replace_wmi_with_computersystem in wmi_replace_gui_sydi-wrapper_II.py [Source: wmi_replace_gui_sydi-wrapper_II.py]) to ensure the output JSON structure has hostnames as top-level keys, as per the Architecture Document's Data Model. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Data Models section]
+[ ] 2.4. Construct the full output filepath (e.g., output_directory/base_filename.json). Ensure the output_files/ directory exists. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Project Structure section]
+[ ] 2.5. Write the final JSON object to the file using json.dump() with indent=4.
+[ ] 2.6. Implement error handling for file I/O operations (e.g., permission denied, disk full) and propagate errors. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Error Handling Strategy section]
+[ ] Task 3: Integrate JSON Report Generation into Scan Workflow (AC1, AC6)
+[ ] 3.1. In the ScanOrchestrationService (or the main app_gui.py logic that calls it), after all targets have been processed:
+Check if the selected export format (from st.session_state) was "JSON".
+If yes, and if there is successfully scanned data, call the generate_consolidated_json_report function with the aggregated data, the user-specified base filename, and the path to output_files/.
+Log the successful creation of the report or any errors encountered during generation.
+Provide the filename/path back to the UI for display in the scan summary.
+[ ] Task 4: Testing JSON Report Generation
+[ ] 4.1. Unit Tests (for reporting.py's generate_consolidated_json_report function):
+Test with sample aggregated data for multiple mock computers.
+Verify the output file is created with the correct name and path.
+Validate the JSON structure (hostnames as top-level keys, nested data structure as expected).
+Confirm the JSON is well-formed and includes indentation.
+Test with an empty all_scanned_data input (should result in an empty JSON object {} or not create a file – define expected behavior).
+Test file writing error scenarios (e.g., mock open() to raise IOError).
+[ ] 4.2. Integration/Manual Testing:
+Perform a scan selecting "JSON" output with a few test targets (some successful, some failing).
+Verify the consolidated JSON file is created in the output_files/ directory.
+Inspect the file to ensure it only contains data from successfully scanned machines and the structure is correct.
+Verify the UI displays the correct filename in the scan summary.
+Dev Technical Guidance
+File Handling:
+Construct file paths using os.path.join() for platform compatibility.
+Ensure the output_files/ directory is created if it doesn't exist (e.g., os.makedirs(output_directory, exist_ok=True)). [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Project Structure section]
+Data Structure Transformation:
+The key transformation is ensuring the final JSON has hostnames as top-level keys. The existing wmi_replace_gui_sydi-wrapper_II.py script [Source: wmi_replace_gui_sydi-wrapper_II.py] contains a function replace_wmi_with_computersystem that does something similar for a list of results. This logic might need to be adapted if the DataCollectionEngine returns data in a list format initially. The target structure is:
+JSON
+
+{
+  "COMPUTER_A_HOSTNAME": { /* data for computer A */ },
+  "COMPUTER_B_HOSTNAME": { /* data for computer B */ }
+}
+This aligns with the Architecture Document's Data Model example. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Data Models section]
+JSON Serialization: Use json.dump(data, file_handle, indent=4) for writing.
+Conditional Logic: The call to generate this report in the ScanOrchestrationService must be conditional on the user having selected "JSON" as the export format.
+References:
+PRD Section: "Epic 3: Scan Execution, Feedback, and Reporting". [Source: PRD.rtf Line 567]
+Architecture Document: "Report Generation Service," "Data Models," "Project Structure." [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Component View section, Data Models section, Project Structure section]
+wmi_replace_gui_sydi-wrapper_II.py for replace_wmi_with_computersystem logic and JSON handling examples. [Source: wmi_replace_gui_sydi-wrapper_II.py]

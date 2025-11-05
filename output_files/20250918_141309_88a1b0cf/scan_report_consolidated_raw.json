@@ -1,0 +1,110 @@
+{
+    "10.60.0.11": {
+        "target": "10.60.0.11",
+        "timestamp": "2025-09-18T14:13:09.601757",
+        "wmi_data": {
+            "s": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "Name": "10.60.0.11",
+                        "Manufacturer": "SimuCorp",
+                        "Model": "VirtualSystem"
+                    }
+                ]
+            },
+            "o": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "Caption": "Simulated OS for 10.60.0.11",
+                        "Version": "10.0.SIMULATED",
+                        "OSArchitecture": "64-bit (Simulated)"
+                    }
+                ]
+            },
+            "p": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Processor"
+                    }
+                ]
+            },
+            "m": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_PhysicalMemory"
+                    }
+                ]
+            },
+            "d": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_DiskDrive"
+                    }
+                ]
+            },
+            "l": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_LogicalDisk"
+                    }
+                ]
+            },
+            "n": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_NetworkAdapter"
+                    }
+                ]
+            },
+            "c": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_NetworkAdapterConfiguration"
+                    }
+                ]
+            }
+        },
+        "registry_data": {
+            "winver": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Windows Version Information on 10.60.0.11"
+                }
+            },
+            "uninstall": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Installed Programs (Uninstall Key) on 10.60.0.11"
+                }
+            },
+            "hklm_run": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Startup Items (HKLM) on 10.60.0.11"
+                }
+            }
+        },
+        "errors": [
+            "WMI Connection Error (cimv2): WMI Connection COM Error to root\\cimv2: HRESULT: -0x7ffdfff7, Source: SWbemLocator, Detail: Invalid parameter "
+        ]
+    }
+}

@@ -1,0 +1,64 @@
+Story 4.1: Search for Computer Data in Scan Results
+Status: Draft
+Story
+As a Help Desk Technician, [Source: PRD.rtf Line 582]
+I want to be able to search for a specific computer's data (by hostname or IP) within the loaded consolidated JSON results [Source: PRD.rtf Line 582]
+via a search bar in the GUI. [Source: PRD.rtf Line 582]
+Acceptance Criteria (ACs)
+When a consolidated JSON report (from Story 3.2) is available, the GUI presents a clearly labeled search input field (e.g., "Search by Hostname or IP Address:") and a "Search" button within the "Results & Analysis Area". [Source: PRD.rtf Line 583, UX_UI.txt Line 26, 68, 262, 678]
+When the user enters a search term and initiates the search: a. The application logic searches the loaded consolidated JSON data. The primary search should be against the top-level keys (computer hostnames) in a case-insensitive manner. b. The search logic should also attempt to find the search term (if it appears to be an IP address or if hostname search yields no direct key match) by recursively searching within the values of the JSON data for each computer. [Source: PRD.rtf Line 583, wmi_replace_gui_sydi-wrapper_II.py (for recursive_search example)]
+If a match is found (prioritizing direct hostname key match, then value match), the complete JSON data object for the computer associated with the match is displayed in a designated area of the GUI (e.g., using st.json for a formatted view). [Source: PRD.rtf Line 584, UX_UI.txt Line 27, 69, 265, 679]
+If no match is found after searching keys and values, a message such as "No matching results found for '[search_term]'." is displayed in the results area. [Source: PRD.rtf Line 585, UX_UI.txt Line 267]
+The search functionality clearly indicates if the JSON data is not yet loaded or available, prompting the user to run a scan or ensure a report is generated. [Source: UX_UI.txt Line 186, 200]
+Tasks / Subtasks
+[ ] Task 1: Implement UI for Search Input and Results Display (AC1)
+[ ] 1.1. In src/app_gui.py, within the "Results & Analysis Area" (as defined in UI/UX Spec [Source: UX_UI.txt Line 26, 36, 68, 262, 678]), add an st.text_input("Search by Hostname or IP Address:", key="search_term_input").
+[ ] 1.2. Add an st.button("Search", key="search_button").
+[ ] 1.3. Designate a container or st.empty() placeholder below the search input for displaying search results (either the JSON data or "no results" message).
+[ ] 1.4. Ensure these UI elements are only active/visible if a consolidated JSON report is understood to be available (e.g., a successful scan with JSON output has completed).
+[ ] Task 2: Develop Search Logic Function (AC2, AC3, AC4)
+[ ] 2.1. In src/core_logic/reporting.py, create a robust function (e.g., find_computer_data(json_data: Dict[str, Any], search_term: str) -> Optional[Dict[str, Any]]). [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Component View section]
+[ ] 2.2. Implement case-insensitive search against the top-level keys (hostnames) of the json_data. If a direct key match is found, return the corresponding computer's data object.
+[ ] 2.3. If no direct key match, implement a recursive search capability (similar to recursive_search in wmi_replace_gui_sydi-wrapper_II.py [Source: wmi_replace_gui_sydi-wrapper_II.py]) to iterate through the values of each computer's data, looking for the search_term (e.g., if it's an IP address). If found, return the parent computer's data object.
+[ ] 2.4. The function should return the found computer's data object or None if no match is found.
+[ ] Task 3: Integrate Search Logic with UI (AC3, AC4, AC5)
+[ ] 3.1. In src/app_gui.py, when the "Search" button is clicked:
+Retrieve the search_term from st.session_state or the input widget.
+Ensure the consolidated JSON data is loaded (e.g., from the output file generated in Story 3.2, potentially storing it in st.session_state after generation for quick access, as done in wmi_replace_gui_sydi-wrapper_II.py [Source: wmi_replace_gui_sydi-wrapper_II.py]). If not available, display a message as per AC5. [Source: UX_UI.txt Line 186, 200]
+Call find_computer_data with the loaded JSON data and the search term.
+Store the result in st.session_state (e.g., st.session_state.search_result_data).
+[ ] 3.2. Conditionally display the result in the designated UI area:
+If st.session_state.search_result_data is not None, display it using st.json(st.session_state.search_result_data).
+If it's None, display st.info(f"No matching results found for '{search_term}'.").
+[ ] Task 4: Testing Search Functionality
+[ ] 4.1. Unit Tests (for reporting.py's find_computer_data function):
+Test with sample multi-computer JSON data.
+Test case-insensitive exact hostname matching.
+Test recursive search for an IP address present in one computer's data.
+Test search for a term that exists in multiple computers' data (define how first/best match is determined if recursive search implemented broadly, or if it should return multiple - for MVP, first found is acceptable).
+Test with a non-existent search term (should return None).
+Test with empty input JSON data.
+[ ] 4.2. Manual UI Testing:
+After generating a consolidated JSON report from a scan:
+Search for an existing hostname (verify correct data is displayed via st.json).
+Search for the same hostname with different casing.
+Search for a non-existent hostname (verify "no results" message).
+Search for an IP address known to be within the data values of one of the scanned machines.
+Test searching before any JSON report is available (verify appropriate prompt to run a scan).
+Dev Technical Guidance
+UI Elements (src/app_gui.py):
+Use st.text_input(...) for search term and st.button("Search").
+Use st.json(data) to display the JSON object for the found computer. This provides good default formatting. [Source: UX_UI.txt Line 27, 265, 679]
+Loading JSON Data for Search:
+The application needs a strategy to access the consolidated JSON report. When a scan completes (Story 3.2), the path to this file is known.
+The UI logic for search might need to load this file if it's not already held in st.session_state. The wmi_replace_gui_sydi-wrapper_II.py script re-opens and loads the JSON file when the search button is pressed. [Source: wmi_replace_gui_sydi-wrapper_II.py]
+Search Logic (src/core_logic/reporting.py):
+The recursive search function from wmi_replace_gui_sydi-wrapper_II.py [Source: wmi_replace_gui_sydi-wrapper_II.py] is a good reference for searching within nested dictionary/list structures for values.
+For hostname (key) search, simple dictionary key lookup (case-insensitive) is efficient.
+State Management: Use st.session_state to hold the current search term and the result to manage UI updates.
+Performance Consideration: For very large JSON files, loading and recursively searching repeatedly could be slow. The PRD notes "client-side caching and pagination strategies for large datasets" [Source: PRD.rtf Line 1130, UX_UI.txt Line User input during UI/UX spec creation] as an architect consideration. For MVP, direct loading and search as in the example script is acceptable, but be mindful if UAT reveals performance issues with typical dataset sizes.
+References:
+PRD Section: "Epic 4: Data Analysis & Export (Basic)". [Source: PRD.rtf Line 581]
+UI/UX Specification: Section "3. Information Architecture (IA)" (for Results & Analysis Area). [Source: UX_UI.txt Line 36, 68-69, 262-267, 678-679]
+Architecture Document: "Data Search/Filter Module," "Data Models." [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Component View section, Data Models section]
+wmi_replace_gui_sydi-wrapper_II.py for example search implementation. [Source: wmi_replace_gui_sydi-wrapper_II.py]

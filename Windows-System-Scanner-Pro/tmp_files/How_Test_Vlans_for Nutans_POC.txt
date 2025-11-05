@@ -1,0 +1,82 @@
+
+For testing VLAN IDs during your Nutanix POC migration from vSphere, here's the best approach:
+
+
+Pre-Migration VLAN Validation:
+1. Document Current vSphere VLAN Configuration:
+
+Export your current vSphere distributed switch (vDS) or standard switch VLAN mappings
+Document which VMs are on which VLANs and their current IP configurations
+
+
+Note any VLAN-specific routing or firewall rules
+
+2. Test VLAN Connectivity from Nutanix Nodes:
+bash# From each Nutanix CVM, test connectivity to each VLAN:
+ping <gateway_IP_of_each_VLAN>
+
+
+
+# Test DNS resolution across VLANs
+nslookup <hostname> <VLAN_DNS_server>
+
+
+
+
+3. Create Test VMs on Nutanix:
+
+Deploy small test VMs (Linux/Windows) on each required VLAN
+Configure static IPs in each VLAN range
+Test inter-VLAN communication and internet connectivity
+Verify DNS resolution and domain connectivity
+
+4. Network Validation Tools:
+From Prism Element:
+
+Use Network Visualization to verify VLAN tagging is working
+Check that VMs can see the correct network segments
+
+From CVMs:
+bash# Check VLAN interface configuration
+manage_ovs show_interfaces
+# Verify bridge configurations
+manage_ovs show_bridges
+# Test network paths
+traceroute <target_IP>
+
+
+5. Application-Specific Testing:
+
+If migrating specific applications, test their network dependencies
+Verify load balancer connectivity if applicable
+Test backup network paths and replication traffic
+
+6. Performance Testing:
+bash# Test network throughput between VLANs
+iperf3 -c <target_IP> -p <port>
+# Test latency
+ping -c 100 <target_IP>
+
+
+7. Migration Scenario Testing:
+
+Create a test migration plan with 1-2 non-critical VMs
+Migrate them to Nutanix and verify full network functionality
+Test rollback procedures if needed
+
+8. Documentation for Production:
+
+Document working VLAN configurations
+Create network validation checklist for production migration
+Record any VLAN-specific requirements or limitations discovered
+
+
+
+Key POC Success Criteria:
+
+All required VLANs are accessible from Nutanix nodes
+VM network performance meets or exceeds vSphere baseline
+No network connectivity issues during test migrations
+Network security policies function correctly across VLANs
+
+This systematic approach ensures your production migration will have proper network connectivity and helps identify any VLAN-related issues before they impact your live environment.RetryClaude can make mistakes. Please double-check responses.

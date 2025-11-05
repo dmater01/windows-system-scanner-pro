@@ -1,0 +1,78 @@
+{
+  "scan_id": "20250917_144043_15a6cf9c",
+  "timestamp": "2025-09-17T14:40:43.681376",
+  "duration_seconds": 45.02964,
+  "configuration": {
+    "scan_local_machine": true,
+    "scan_remote_machines": true,
+    "target_source": "file",
+    "targets": [
+      "10.60.2.183"
+    ],
+    "credentials": {
+      "username": "kterry-admin",
+      "password": "****",
+      "domain": "nbhdhqdomain.nbhd.orgorg"
+    },
+    "wmi_options": [
+      "s",
+      "o",
+      "p",
+      "m",
+      "d",
+      "l",
+      "n",
+      "c",
+      "b",
+      "a",
+      "u",
+      "v",
+      "r",
+      "u",
+      "h",
+      "e",
+      "y",
+      "g",
+      "t"
+    ],
+    "registry_options": [
+      "winver",
+      "uninstall",
+      "hklm_run",
+      "hkcu_run",
+      "env",
+      "netif",
+      "netparams",
+      "drivers",
+      "hwprofiles",
+      "inet",
+      "secprov",
+      "services",
+      "defender",
+      "components"
+    ],
+    "output_format": "md",
+    "output_filename": "scan_report",
+    "include_timestamp": true,
+    "output_dir": "output_files"
+  },
+  "report_paths": {
+    "json_consolidated_raw": "output_files\\20250917_144043_15a6cf9c\\scan_report_consolidated_raw.json",
+    "md": "output_files\\20250917_144043_15a6cf9c\\scan_report_consolidated_detailed.md"
+  },
+  "output_format": "md",
+  "targets": {
+    "total": 2,
+    "successful": 0,
+    "failed": 2,
+    "target_list": [
+      "10.60.2.183",
+      "localhost"
+    ]
+  },
+  "results_summary": {
+    "total_targets": 2,
+    "successful_targets": 0,
+    "targets_with_errors": 2
+  }
+}

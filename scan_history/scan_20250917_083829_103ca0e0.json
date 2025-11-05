@@ -1,0 +1,62 @@
+{
+  "scan_id": "20250917_083829_103ca0e0",
+  "timestamp": "2025-09-17T08:38:29.823333",
+  "duration_seconds": 2.25263,
+  "configuration": {
+    "scan_local_machine": true,
+    "scan_remote_machines": false,
+    "target_source": null,
+    "targets": [],
+    "credentials": {
+      "password": "****"
+    },
+    "wmi_options": [
+      "s",
+      "o",
+      "p",
+      "m",
+      "d",
+      "l",
+      "n",
+      "c"
+    ],
+    "registry_options": [
+      "winver",
+      "uninstall",
+      "hklm_run",
+      "hkcu_run",
+      "env",
+      "netif",
+      "netparams",
+      "drivers",
+      "hwprofiles",
+      "inet",
+      "secprov",
+      "services",
+      "defender",
+      "components"
+    ],
+    "output_format": "md",
+    "output_filename": "scan_report",
+    "include_timestamp": true,
+    "output_dir": "output_files"
+  },
+  "report_paths": {
+    "json_consolidated_raw": "output_files\\20250917_083829_103ca0e0\\scan_report_consolidated_raw.json",
+    "md": "Failed to generate MD report."
+  },
+  "output_format": "md",
+  "targets": {
+    "total": 1,
+    "successful": 0,
+    "failed": 1,
+    "target_list": [
+      "localhost"
+    ]
+  },
+  "results_summary": {
+    "total_targets": 1,
+    "successful_targets": 0,
+    "targets_with_errors": 1
+  }
+}

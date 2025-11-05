@@ -1,0 +1,55 @@
+{
+  "scan_id": "20250919_122547_a9c08519",
+  "timestamp": "2025-09-19T12:25:47.034882",
+  "duration_seconds": 3.786735,
+  "configuration": {
+    "scan_local_machine": false,
+    "scan_remote_machines": true,
+    "target_source": "file",
+    "targets": [
+      "bhbackup02"
+    ],
+    "credentials": {
+      "username": "kyrtty-admin",
+      "password": "****",
+      "domain": "nbhdhqdomain.nbhd.org"
+    },
+    "wmi_options": [
+      "s",
+      "o",
+      "p",
+      "m",
+      "d",
+      "l",
+      "n",
+      "c"
+    ],
+    "registry_options": [
+      "winver",
+      "uninstall",
+      "hklm_run"
+    ],
+    "output_format": "json",
+    "output_filename": "scan_report",
+    "include_timestamp": true,
+    "output_dir": "output_files"
+  },
+  "report_paths": {
+    "json_consolidated_raw": "output_files\\20250919_122547_a9c08519\\scan_report_consolidated_raw.json",
+    "json": "output_files\\20250919_122547_a9c08519\\scan_report_consolidated_detailed.json"
+  },
+  "output_format": "json",
+  "targets": {
+    "total": 1,
+    "successful": 0,
+    "failed": 1,
+    "target_list": [
+      "bhbackup02"
+    ]
+  },
+  "results_summary": {
+    "total_targets": 1,
+    "successful_targets": 0,
+    "targets_with_errors": 1
+  }
+}

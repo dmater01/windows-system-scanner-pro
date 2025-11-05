@@ -1,0 +1,62 @@
+Epic 2: Configurable Data Collection via GUI is Story 2.2: Configure Registry Data Collection Options via GUI. [Source: PRD.rtf Line 560]
+
+Goal: Allow the System Engineer to select specific Registry data collection options through checkboxes in the GUI to customize the scan.
+
+My implementation approach for Story 2.2 will closely mirror that of Story 2.1 (for WMI options), focusing on the Registry settings:
+
+1. Define Registry Options Structure in src/config.py (AC1 part 1):
+* File: src/config.py
+* Actions: I will define or update the REG_OPTIONS dictionary. This structure will be similar to WMI_OPTIONS, containing a key for each registry option, a user-friendly description, the cli_arg (or other identifier) expected by the backend sydi_main.py logic [Source: How-to-Use.rtf Line 15], and a default_enabled boolean.
+python # In src/config.py (add or update) REG_OPTIONS = { "hkcu_run": {"description": "HKCU Run Keys", "cli_arg": "hkcu_run", "default_enabled": True}, "hklm_run": {"description": "HKLM Run Keys", "cli_arg": "hklm_run", "default_enabled": True}, "installed_software": {"description": "Installed Software (from Uninstall key)", "cli_arg": "uninstall", "default_enabled": True}, # Example of a specific path - the cli_arg might be the path itself or a code "my_custom_reg_key": {"description": "My Custom App Version", "cli_arg": "HKLM\\Software\\MyCustomApp\\Version", "default_enabled": False}, # ... add other relevant Registry options }
+(This list will be based on common needs and the capabilities of the underlying sydi_main.py -r options [Source: How-to-Use.rtf Line 15])
+
+2. Implement UI for Dynamic Registry Option Selection (AC1 part 2, AC2):
+* File: src/app_gui.py
+* Actions:
+* I'll import REG_OPTIONS from src.config.
+* In the Streamlit sidebar, under an "Registry Options" subheader [Source: UX_UI.txt Line 24, 66, 250], I will loop through REG_OPTIONS.
+* For each option, I'll create an st.checkbox.
+* The state of these checkboxes will be stored in st.session_state.selected_registry_options. This dictionary will be initialized from REG_OPTIONS default_enabled values.
+```python
+# In src/app_gui.py (within the sidebar section)
+from src.config import REG_OPTIONS # Ensure import
+
+        st.sidebar.subheader("Registry Options")
+        if 'selected_registry_options' not in st.session_state:
+            st.session_state.selected_registry_options = {
+                opt_key: details['default_enabled'] 
+                for opt_key, details in REG_OPTIONS.items()
+            }
+
+        for opt_key, opt_details in REG_OPTIONS.items():
+            widget_key = f"reg_cb_{opt_key}" # Unique key
+            st.session_state.selected_registry_options[opt_key] = st.sidebar.checkbox(
+                opt_details['description'],
+                value=st.session_state.selected_registry_options.get(opt_key, opt_details['default_enabled']),
+                key=widget_key
+            )
+        ```
+3. Prepare and Pass Selected Registry Options to Backend (AC3, AC4):
+* File: src/app_gui.py (logic associated with the "Run Scan" button from Story 2.3)
+* Actions:
+* When "Run Scan" is clicked, I will retrieve st.session_state.selected_registry_options.
+* I'll filter this to get only the options that are True.
+* I'll map these to their cli_arg values from REG_OPTIONS in config.py.
+* These cli_arg values will be joined into a suitable format (e.g., comma-separated string like "hkcu_run,uninstall") if the backend sydi_main.py logic expects that for its -r argument [Source: How-to-Use.rtf Line 15].
+* This will be passed as part of the ScanConfigurationData to the ScanOrchestrationService.
+* File: src/core_logic/scanner.py (within ScanOrchestrationService and DataCollectionEngine)
+* Actions:
+* The ScanOrchestrationService will be modified to accept this Registry options string/list.
+* If sydi_main.py [Source: How-to-Use.rtf Line 6-19] is called as a subprocess, this registry option string will be added to the command using the -r flag. [Source: How-to-Use.rtf Line 15]
+
+4. Testing Registry Option Selection:
+* Unit Tests:
+* Test any helper function that transforms the selected_registry_options dictionary into the backend argument format.
+* Manual UI Testing (Replit for UI, Windows environment for full backend validation):
+* Verify checkboxes for Registry options display correctly with defaults.
+* Verify checking/unchecking updates st.session_state.
+* When a scan is run (on a test Windows machine):
+* Select specific Registry options. Run the scan. Inspect the generated report to confirm only that registry data (and other selected data) is present.
+* Check logs to confirm the correct -r argument string is being passed.
+
+This approach ensures users can customize Registry data collection. As with WMI options, the UI and Python logic for managing these selections can be developed in Replit, but full validation of the data collection requires testing against a Windows target.

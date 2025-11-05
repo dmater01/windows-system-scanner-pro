@@ -1,0 +1,65 @@
+implementation approach for Story 2.3:
+
+1. Implement "Run Scan" Button in UI (AC1):
+* File: src/app_gui.py
+* Actions:
+* I will add the st.sidebar.button("Run Scan", key="run_scan_button") at a logical place in the sidebar, typically after all configuration options. [Source: UX_UI.txt Line 251]
+
+2. Gather All Configurations & Pre-Scan Validation on Button Click (AC2, AC3):
+* File: src/app_gui.py
+* Actions: When run_scan_button is clicked:
+* a. Retrieve Active Target List:
+* Based on st.session_state.active_target_source ("file", "domain", or "ad"), retrieve the corresponding target list:
+* If "file": Use st.session_state.get('targets_from_file', []).
+* If "domain": For this story's pre-check, we'll consider the presence of st.session_state.get('domain_name_input', '') as intent. The actual list will be fetched by the backend service.
+* If "ad": Similar to "domain," we'll consider the presence of st.session_state.get('ad_path_input', None) (where None or empty string for ad_path_input might mean default context) as intent.
+* Validation (AC3): Check if any effective targets are defined (either a populated targets_from_file list, or a non-empty domain_name_input, or an AD source selected). If not, display st.error("No targets defined. Please configure a target source.") and stop further processing for this click. [Source: UX_UI.txt Line 86]
+* b. Gather Credentials:
+* scan_username = st.session_state.get("scan_username", None)
+* scan_password = st.session_state.get("scan_password", None)
+* c. Gather WMI Options:
+* selected_wmi_dict = st.session_state.get("selected_wmi_options", {})
+* enabled_wmi_keys = [key for key, enabled in selected_wmi_dict.items() if enabled]
+* wmi_args_list = [WMI_OPTIONS[key]['cli_arg'] for key in enabled_wmi_keys if key in WMI_OPTIONS] (from src.config import WMI_OPTIONS)
+* wmi_options_str = ",".join(wmi_args_list)
+* d. Gather Registry Options:
+* selected_reg_dict = st.session_state.get("selected_registry_options", {})
+* enabled_reg_keys = [key for key, enabled in selected_reg_dict.items() if enabled]
+* reg_args_list = [REG_OPTIONS[key]['cli_arg'] for key in enabled_reg_keys if key in REG_OPTIONS] (from src.config import REG_OPTIONS)
+* registry_options_str = ",".join(reg_args_list)
+* e. Gather Export Settings:
+* export_format_ui = st.session_state.get("export_format_selection", "JSON") (assuming this key is used by the selectbox)
+* export_format_code = 'j' if export_format_ui == "JSON" else 'm'
+* output_filename_base = st.session_state.get("output_filename_base_input", "scan_report") (assuming this key for the input)
+* f. Package Configuration: Create a dictionary scan_config_data holding all these values, aligning with the "Scan Configuration Data" model. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Data Models section]
+
+3. Invoke Backend Scan Orchestration & Provide UI Feedback (AC4, AC5):
+* File: src/app_gui.py
+* Actions (still within the if run_scan_button: block and after successful validation):
+* a. Initial UI Feedback (AC5):
+* Use st.info("Scan initiated. Please see progress in the main panel or logs.") or similar.
+* Conceptually, this is where the UI would switch to the "Scan in Progress State" described in the UI/UX Spec. [Source: UX_UI.txt Line 253] We'll prepare for Story 3.1 to handle the dynamic log display.
+* The "Run Scan" button could be managed with st.session_state to appear disabled on the next re-run if a scan is marked as "in progress". Example:
+python # At the start of the app or when scan finishes: # if 'scan_running' not in st.session_state: st.session_state.scan_running = False # ... # run_scan_button = st.sidebar.button("Run Scan", disabled=st.session_state.scan_running) # if run_scan_button: # st.session_state.scan_running = True # # ... gather config ... # # ... call orchestrator ... # # Orchestrator should set st.session_state.scan_running = False when done
+* b. Log the Action:
+* logger.info(f"Run Scan button clicked. Configuration prepared: {scan_config_data}")
+* c. Trigger Backend (AC4):
+* This is where the ScanOrchestrationService from src/core_logic/scanner.py would be instantiated and its main execution method called with scan_config_data.
+* For this story, the primary goal is the initiation. The actual execution loop, per-machine processing, and real-time log streaming back to the UI are covered in more detail by Epic 3 stories (starting with Story 3.1).
+* I will add a placeholder call or log indicating this invocation.
+python # Conceptual call - actual implementation of ScanOrchestrationService is for later stories # from src.core_logic.scanner import ScanOrchestrationService (ensure import) # orchestrator = ScanOrchestrationService(ui_logger_callback_function) # Callback for Story 3.1 # orchestrator.start_scan_batch(scan_config_data) logger.info(f"DEV_NOTE: ScanOrchestrationService would be invoked here with packed config.") # UI updates for progress will be driven by Story 3.1
+
+4. Testing Scan Initiation:
+* Manual UI Testing:
+* Click "Run Scan" without defining any targets. Verify the error message from AC3 appears.
+* Configure a complete set of scan parameters (e.g., file target, some WMI/Reg options, JSON output). Click "Run Scan."
+* Verify the "Scan initiated..." feedback message appears.
+* Check the application logs (log_files/app.log) to see that the action was logged and to inspect the scan_config_data that was prepared and would be passed to the backend. This confirms all UI selections are correctly gathered.
+* Unit Tests:
+* Write unit tests for the logic in src/app_gui.py that:
+* Gathers data from various st.session_state variables.
+* Packages it into the scan_config_data dictionary.
+* Performs the pre-scan validation (e.g., target check).
+* Mock st.session_state and Streamlit input widgets for these tests.
+
+This approach ensures the "Run Scan" button correctly collects all user configurations from the UI, performs basic validation, and is ready to hand off to the backend service, with immediate feedback to the user. The complexities of managing the long-running scan itself and updating the UI with its progress are for subsequent stories in Epic 3.

@@ -1,0 +1,17 @@
+# Sample targets for Windows System Scanner Pro
+# Lines starting with # are comments and will be ignored
+# Empty lines are also ignored
+
+# Server machines
+server01.example.com
+server02.example.com
+192.168.1.10
+
+# Workstations
+desktop01.example.com
+desktop02.example.com
+192.168.1.20
+
+# Special purpose machines
+backup01.example.com
+monitoring.example.com

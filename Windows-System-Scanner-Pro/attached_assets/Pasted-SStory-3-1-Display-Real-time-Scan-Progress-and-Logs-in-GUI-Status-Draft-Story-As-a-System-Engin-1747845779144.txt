@@ -1,0 +1,54 @@
+SStory 3.1: Display Real-time Scan Progress and Logs in GUI
+Status: Draft
+Story
+As a System Engineer, [Source: PRD.rtf Line 568]
+I want to see real-time progress updates and logs in the GUI while scans are running [Source: PRD.rtf Line 568]
+so that I know the status of the operation. [Source: PRD.rtf Line 568]
+Acceptance Criteria (ACs)
+The GUI has a clearly designated area within the main content panel for displaying live logs and progress messages during scan execution. [Source: PRD.rtf Line 569, UX_UI.txt Line 25, 67, 254]
+As the backend scan orchestration process executes (for each target machine), status messages (e.g., "Connecting to [ComputerName]...", "Collecting WMI for [ComputerName]...", "[ComputerName] processed successfully.", "Error processing [ComputerName]: [detail]") are displayed progressively in this designated area. [Source: PRD.rtf Line 570]
+Different types of messages (e.g., informational, success, warning, error) are visually distinguishable (e.g., using different colors or icons via Streamlit's st.info, st.success, st.warning, st.error). [Source: UX_UI.txt Line 255]
+The log display area should be scrollable if the number of messages exceeds the visible space.
+Upon completion of the entire scan batch, the logs remain visible or are easily accessible (e.g., within an st.expander) for review. [Source: UX_UI.txt Line 258]
+Tasks / Subtasks
+[ ] Task 1: Designate and Prepare Log Display Area in UI (AC1)
+[ ] 1.1. In src/app_gui.py, when a scan is initiated (Story 2.3), ensure the main content area is prepared to display logs. This might involve using an st.container() or an st.empty() placeholder that will be populated with log messages. [Source: UX_UI.txt Line 254]
+[ ] Task 2: Stream Log Messages from Backend to UI (AC2, AC3)
+[ ] 2.1. Refactor or ensure the ScanOrchestrationService (in src/core_logic/scanner.py) and its invoked methods (like in DataCollectionEngine) can emit status messages at key points (e.g., starting a target, finishing a target, errors).
+[ ] 2.2. The SYDIWrapper.log_progress method in wmi_replace_gui_sydi-wrapper_II.py [Source: wmi_replace_gui_sydi-wrapper_II.py] currently uses st.write, st.text, and st.error. Adapt this pattern:
+Create a dedicated logging callback function or mechanism that the backend logic can call.
+This callback, when invoked from the backend logic running within the Streamlit script's flow, will use appropriate Streamlit commands (st.info, st.success, st.warning, st.error) to append messages to the designated log display area in src/app_gui.py.
+[ ] 2.3. Ensure messages include relevant context, such as the target computer name and a clear description of the status or error.
+[ ] Task 3: Ensure Progressive ("Real-time") Display (AC2)
+[ ] 3.1. Verify that as the ScanOrchestrationService iterates through targets and performs operations, messages are displayed in the UI as they are generated, rather than all at once at the end. (Streamlit's execution model should facilitate this if st.write or similar is called iteratively from the main script flow).
+[ ] Task 4: Manage Log Area Post-Scan (AC4, AC5)
+[ ] 4.1. Ensure the log display area is scrollable if content overflows. (Streamlit containers usually handle this by default).
+[ ] 4.2. Determine how logs are presented after the scan finishes and the scan summary (Story 3.4 - a future story in this epic in the original PRD, but we'll consider the summary as part of scan completion for this story's context too) is shown. For example, logs could remain above the summary, or be moved into an st.expander("View Detailed Scan Log"). [Source: UX_UI.txt Line 258]
+[ ] Task 5: Testing
+[ ] 5.1. Manual UI Testing:
+Initiate scans with multiple targets (including at least one that should succeed and one designed to fail or be unreachable).
+Verify that progress messages appear for each target.
+Verify that success, warning, and error messages are visually distinct and informative.
+Verify the log area is scrollable.
+Verify logs are still accessible after the scan completes.
+[ ] 5.2. Ensure that these UI log messages are also being captured by the backend file logging mechanism established in Story 0.1.
+Dev Technical Guidance
+UI Implementation (src/app_gui.py):
+A common pattern in Streamlit for live updates is to have a loop that calls backend functions and uses st.write or st.text within the loop. The existing wmi_replace_gui_sydi-wrapper_II.py [Source: wmi_replace_gui_sydi-wrapper_II.py] script demonstrates this by calling self.log_progress which in turn calls st.write etc.
+The log_progress function should be enhanced or a new one created to map log levels (info, error, warning) to st.info(), st.error(), st.warning(), st.success().
+Example of directing logs to a container:
+Python
+
+# In src/app_gui.py, where scan is run
+# log_container = st.container() # Or st.empty()
+# ... inside scan loop ...
+#   log_container.info(f"Processing {computer}...")
+#   log_container.error(f"Failed {computer}...")
+Backend Logging (src/core_logic/scanner.py etc.):
+Functions in the backend modules should not call Streamlit functions directly. Instead, they should use the standard Python logging module.
+A custom logging handler can be set up at the app_gui.py level to intercept specific logs from these modules and redirect them to the Streamlit UI if a more decoupled approach than direct st.write calls from the wrapper is desired. However, for MVP, the existing pattern in wmi_replace_gui_sydi-wrapper_II.py [Source: wmi_replace_gui_sydi-wrapper_II.py] (where the wrapper class has a log_progress method that directly uses st commands) is simpler and acceptable.
+Clarity of Messages: Ensure log messages are user-understandable, e.g., "Starting scan for 'SERVER01'...", "Successfully collected WMI data from 'SERVER01'.", "Error connecting to 'SERVER02': Timeout."
+References:
+PRD Section: "Epic 3: Scan Execution, Feedback, and Reporting". [Source: PRD.rtf Line 567]
+UI/UX Specification: Section "4. User Flows" (Flow 2: Monitor Scan Progress). [Source: UX_UI.txt Line 47, 68, 125-142]
+Architecture Document: "Logging Service," "Scan Orchestration Service." [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Component View section, Error Handling Strategy section]

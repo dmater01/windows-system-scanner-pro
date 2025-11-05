@@ -1,0 +1,121 @@
+{
+    "bhbackup02": {
+        "target": "bhbackup02",
+        "timestamp": "2025-09-18T15:06:07.591183",
+        "wmi_data": {
+            "Win32_ComputerSystem": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "Name": "bhbackup02",
+                        "Manufacturer": "SimuCorp",
+                        "Model": "VirtualSystem"
+                    }
+                ],
+                "error": null
+            },
+            "Win32_OperatingSystem": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "Caption": "Simulated OS for bhbackup02",
+                        "Version": "10.0.SIMULATED",
+                        "OSArchitecture": "64-bit (Simulated)"
+                    }
+                ],
+                "error": null
+            },
+            "Win32_Processor": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Processor"
+                    }
+                ],
+                "error": null
+            },
+            "Win32_PhysicalMemory": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_PhysicalMemory"
+                    }
+                ],
+                "error": null
+            },
+            "Win32_DiskDrive": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_DiskDrive"
+                    }
+                ],
+                "error": null
+            },
+            "Win32_LogicalDisk": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_LogicalDisk"
+                    }
+                ],
+                "error": null
+            },
+            "Win32_NetworkAdapter": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_NetworkAdapter"
+                    }
+                ],
+                "error": null
+            },
+            "Win32_NetworkAdapterConfiguration": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_NetworkAdapterConfiguration"
+                    }
+                ],
+                "error": null
+            }
+        },
+        "registry_data": {
+            "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Windows Version Information on bhbackup02"
+                },
+                "error": null
+            },
+            "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Installed Programs (Uninstall Key) on bhbackup02"
+                },
+                "error": null
+            },
+            "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Startup Items (HKLM) on bhbackup02"
+                },
+                "error": null
+            }
+        },
+        "errors": [
+            "WMI Connection Error (cimv2): WMI Connection COM Error to root\\cimv2: HRESULT: -0x7ffdfff7, Source: SWbemLocator, Detail: Invalid parameter "
+        ]
+    }
+}

@@ -1,0 +1,105 @@
+
+Do we use Native VLAN tagging in our environment?   He needs to know to move to the next step.
+on trunk ports?
+ 
+Yes. Or do we need to tag with a VLAN? And if so what is the VLAN ID?
+ 
+we can tag whatever vlan as native
+ 
+what is the configuration we are going to apply on those ports
+ 
+?
+ 
+We're not sure what the VLAN is. 10.50.33.x
+ 
+are we creating port channels?
+ 
+We will be doing port channels. but after we gain connectivity. 
+ 
+are we just using trunk ports?
+ 
+ok
+ 
+Yes trunk ports for now. Thank you
+ 
+10.50.33.21 is a host that we have plugged into the switch with link lights. Not vlan set from the host side. Native would be best. 
+ 
+
+
+Understanding Native VLANs:
+Native VLAN: In Ethernet networking, the native VLAN is the VLAN that traffic is sent to by default when no VLAN tagging is applied. This means that untagged frames from the native VLAN are carried on a trunk link between switches.
+
+Trunk Links: To support multiple VLANs across network links (such as between switches or between switches and routers), VLAN tagging (e.g., 802.1Q) is often used. However, there's always one untagged VLAN, known as the native VLAN.
+
+
+General Steps for Configuring Native VLANs:
+While the specifics may vary depending on your network hardware and configuration, here are some general steps you might follow to configure native VLANs in a Nutanix environment (assuming it interacts with standard Cisco or Juniper networking equipment):
+
+Identify Trunk Links: Determine which links between switches will carry multiple VLANs (including the native VLAN). These links typically use trunk encapsulation (e.g., 802.1Q).
+
+
+Configure Native VLAN on Switches: On each switch, configure the desired native VLAN for the relevant trunk ports. For example, on a Cisco switch, you might use:
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 1,5-24,99,100-101   # Example VLANs; adjust as needed
+ switchport native vlan 1  # Set the desired native VLAN
+
+Verify Configuration: Use tools like show interface trunk (Cisco) or equivalent commands on your networking equipment to verify that multiple VLANs are being carried correctly and that the native VLAN is configured as expected.
+
+Test Connectivity: Ensure that devices in different VLANs can communicate with each other through the network, especially after any changes related to VLAN configuration.
+Document Changes: Keep detailed records of all VLAN configurations for future reference and troubleshooting.
+
+Important Considerations:
+Security: Ensure that your native VLAN is properly secured. VLAN hopping attacks can exploit untagged frames on the native VLAN to gain unauthorized access to network resources.
+
+
+
+Compatibility: Verify compatibility of your networking hardware and software with any VLAN configurations you plan to implement. Some older or specialized equipment might have limitations or quirks regarding VLAN tagging.
+
+
+Impact on Nutanix Features: If you're using advanced Nutanix features like metro availability, app mobility fabric, or disaster recovery solutions, understand how VLAN configurations interact with these features to ensure network resilience and data integrity.
+
+
+
+
+
+As a Nutanix deployment engineer, here's what you should communicate to the network engineer to ensure proper VLAN/trunk/LACP configuration:
+Nutanix Node Network Requirements:
+
+"Each Nutanix node needs multiple network interfaces - typically we'll bond them using LACP for redundancy and bandwidth aggregation"
+"We need trunk ports on the switch side to carry multiple VLANs to each node"
+"Please configure the switch ports connecting to Nutanix nodes as trunk ports with LACP enabled"
+
+VLAN Requirements to Specify:
+
+Management VLAN: "We need a dedicated VLAN for Nutanix cluster management traffic (CVM and hypervisor management)"
+Storage/Data VLAN: "A separate VLAN for inter-node storage replication and data traffic"
+VM Network VLANs: "Additional VLANs for guest VM traffic based on our network segmentation requirements"
+IPMI/iDRAC VLAN: "A dedicated out-of-band management VLAN for hardware management"
+
+Specific Switch Configuration Requests:
+"Please configure the switch ports as follows:
+- Enable LACP (802.3ad) on the port-channel
+- Set ports to trunk mode with 802.1Q tagging
+- Allow required VLANs: [list specific VLAN IDs]
+- Configure native VLAN [specify which VLAN]
+- Enable jumbo frames (9000 MTU) if needed for storage traffic"
+Information to Provide to Network Engineer:
+
+Node count and port requirements: "We have X nodes, each with Y network ports that need to be bonded"
+MAC addresses: "Here are the MAC addresses for each node's network interfaces"
+IP addressing plan: "Please ensure DHCP/static IP availability in each required VLAN"
+Bandwidth requirements: "Storage traffic may require high bandwidth - consider 10Gb or higher links"
+
+Critical Items to Verify:
+
+"Can you confirm LACP negotiation is working on both ends?"
+"Please verify that all required VLANs are properly tagged and accessible from the Nutanix nodes"
+"We'll need to test connectivity across all VLANs before proceeding with cluster deployment"
+
+Timing Coordination:
+
+"We'll need the network configuration completed before we begin the Nutanix foundation process"
+"Can we schedule a joint testing session to validate connectivity before going live?"
+
+This gives the network engineer clear, actionable requirements while demonstrating your understanding of how Nutanix networking integrates with the broader infrastructure.

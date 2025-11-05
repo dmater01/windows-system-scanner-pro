@@ -1,0 +1,130 @@
+ proceed with outlining the implementation approach for Story 1.3: Target Computers by Active Directory Path Enumeration. [Source: PRD.rtf Line 548]
+
+Goal: Allow the System Engineer to specify an Active Directory path (like an Organizational Unit) to list all active computer accounts within that path as scan targets.
+
+Here’s my approach to implementing Story 1.3, keeping the Replit environment and the Windows-specific nature of AD interactions in mind:
+
+1. Implement UI for AD Path Input (AC1):
+* File: src/app_gui.py
+* Actions:
+* I'll further enhance the target source selection logic from Story 1.1 and 1.2. When "Active Directory" is selected as the target_source_type:
+python # In src/app_gui.py, within the sidebar configuration section # ... (previous conditions for "Text File", "Domain") ... elif st.session_state.target_source_type == "Active Directory": current_ad_path = st.session_state.get("ad_path_input", "") # Persist input st.session_state.ad_path_input = st.sidebar.text_input( "AD Path (optional, e.g., OU=Servers,DC=corp,DC=example,DC=com):", value=current_ad_path, key="ad_path_ui_widget", # Unique widget key placeholder="Default domain naming context if blank" ) # When "Active Directory" is selected, ensure it's the active source for targets if st.session_state.ad_path_input is not None: # Check if input is interacted with st.session_state.active_target_source = "ad" # Optionally, clear other source-specific target lists here
+* This sets up the necessary input field as per the UI/UX Specification. [Source: UX_UI.txt Line 22, 62, 64]
+
+2. Develop AD Computer Enumeration Logic (AC2, AC3):
+* File: src/core_logic/targets.py
+* Actions:
+* I will implement the function get_computers_from_ad(ad_path: Optional[str] = None, username: Optional[str] = None, password: Optional[str] = None) -> List[str].
+* This function will be Windows-specific, using win32com.client for ADSI queries via ADODB, similar to the example in wmi_replace_gui_sydi-wrapper_II.py [Source: wmi_replace_gui_sydi-wrapper_II.py]. It will include a sys.platform == "win32" check.
+```python
+# In src/core_logic/targets.py
+# (Ensure necessary imports like sys, List, Optional, logging, logger are present)
+# (Conditionally import pywin32 modules: ntsecuritycon, pythoncom, win32com.client)
+
+        def get_computers_from_ad(ad_path: Optional[str] = None, username: Optional[str] = None, password: Optional[str] = None) -> List[str]:
+            if sys.platform != "win32":
+                logger.warning(f"AD enumeration for path '{ad_path}' skipped on non-Windows platform. Returning mock/empty list.")
+                # For Replit testing, can return a mock list if ad_path matches a test string
+                if ad_path and "testou" in ad_path.lower():
+                    return ["AD_PC1", "AD_PC2_disabled$", "AD_SRV1"] # Example with one to be filtered
+                return []
+
+            computers = []
+            logger.info(f"Attempting to enumerate AD computers. Path: '{ad_path if ad_path else 'Default Context'}'.")
+            
+            try:
+                pythoncom.CoInitialize() # Initialize COM for this thread
+                
+                effective_ad_path = ad_path
+                if not effective_ad_path:
+                    try:
+                        root_dse = win32com.client.GetObject("LDAP://RootDSE")
+                        effective_ad_path = root_dse.Get("defaultNamingContext")
+                        logger.info(f"Using default AD naming context: {effective_ad_path}")
+                    except Exception as e_rootdse:
+                        logger.error(f"Failed to get default AD naming context: {e_rootdse}", exc_info=True)
+                        raise ConnectionError("Could not determine default AD naming context.") from e_rootdse
+
+                conn = win32com.client.Dispatch("ADODB.Connection")
+                conn.Provider = "ADsDSOObject"
+                
+                # Handling explicit credentials with ADODB for AD queries can be complex
+                # and often depends on provider strings or using specific LDAP libraries
+                # that better support it. The example in wmi_replace_gui_sydi-wrapper_II.py
+                # implies running under a context that already has permissions.
+                # This story assumes current process context or that underlying COM object handles it.
+                # If specific user/pass needed for ADODB, it would require more complex provider setup.
+                if username and password:
+                    logger.warning("Note: Explicit credential passing for ADODB connection is complex and may depend on environment/provider setup. Attempting with current context.")
+                    # conn.Open("Active Directory Provider", username, password) # This syntax might not be directly supported this way by ADODB provider
+                else:
+                     conn.Open("Active Directory Provider")
+
+                cmd = win32com.client.Dispatch("ADODB.Command")
+                cmd.ActiveConnection = conn
+                # Retrieve name and userAccountControl for filtering
+                cmd.CommandText = f"<LDAP://{effective_ad_path}>;(objectClass=computer);name,userAccountControl;subtree"
+                
+                rs, _ = cmd.Execute()
+                raw_count = 0
+                while not rs.EOF:
+                    raw_count +=1
+                    computer_name_val = rs.Fields.Item("name").Value
+                    user_account_control_val = rs.Fields.Item("userAccountControl").Value
+                    
+                    ADS_UF_ACCOUNTDISABLE_FLAG = 0x0002 # From ntsecuritycon.ADS_UF_ACCOUNTDISABLE [Source: wmi_replace_gui_sydi-wrapper_II.py]
+
+                    if not (user_account_control_val & ADS_UF_ACCOUNTDISABLE_FLAG):
+                        computers.append(str(computer_name_val))
+                    else:
+                        logger.debug(f"Ignoring disabled AD computer: {computer_name_val}")
+                    rs.MoveNext()
+                
+                logger.info(f"Found {len(computers)} active computers from AD path '{effective_ad_path}' (processed {raw_count} total entries).")
+
+            except pywintypes.com_error as e: # Specific COM errors
+                err_msg = e.excepinfo[5] if e.excepinfo and len(e.excepinfo) > 5 else str(e)
+                logger.error(f"COM Error querying AD path '{effective_ad_path}': {err_msg}", exc_info=True)
+                raise ConnectionError(f"Failed to query AD path '{effective_ad_path}'. Details: {err_msg}") from e
+            except Exception as e:
+                logger.error(f"Unexpected error querying AD path '{effective_ad_path}': {e}", exc_info=True)
+                raise Exception(f"An unexpected error occurred during AD enumeration: {e}") from e
+            finally:
+                if 'conn' in locals() and conn.State == 1: # adStateOpen
+                    conn.Close()
+                pythoncom.CoUninitialize() # Uninitialize COM for this thread
+            
+            return computers
+        ```
+    * This includes COM initialization/uninitialization, getting default naming context, building the LDAP query, and filtering disabled accounts using `userAccountControl`. [Source: wmi_replace_gui_sydi-wrapper_II.py]
+3. Integrate AD Enumeration Logic with UI & Manage State (AC4):
+* File: src/app_gui.py
+* Actions:
+* Similar to domain enumeration, the AD enumeration will primarily be invoked by the ScanOrchestrationService when "Run Scan" (Story 2.3) is clicked and "Active Directory" is the selected target source.
+* The ScanOrchestrationService will call get_computers_from_ad with the path from st.session_state.ad_path_input and credentials.
+* The result will be stored, e.g., in st.session_state.targets_from_ad, and then set as st.session_state.active_target_list.
+* st.session_state.active_target_source = "ad" will be set when "Active Directory" is chosen.
+
+4. Implement UI Feedback for AD Enumeration (AC5):
+* File: src/app_gui.py
+* Actions:
+* Feedback (count of computers found or error messages) will be displayed via the logging mechanism implemented in Story 3.1 when the ScanOrchestrationService calls this enumeration function during the scan initiation process.
+
+5. Unit/Integration Tests for AD Enumeration Logic:
+* File: tests/unit/core_logic/test_targets.py, tests/integration/test_targets_integration.py.
+* Actions:
+* Unit Tests: Mock win32com.client and the ADODB objects (Connection, Command, Recordset). Test LDAP query string construction, default naming context retrieval logic, and the disabled account filtering based on userAccountControl values. Test the sys.platform check.
+* Integration Tests: These are crucial and must be performed in a Windows environment connected to a test Active Directory. Tests should cover:
+* Querying the default naming context.
+* Querying a specific OU path.
+* Verifying correct filtering of disabled accounts.
+* Testing with credentials that have/don't have permission (if explicit credential passing for ADODB is successfully implemented).
+This aligns with the Architecture Document's Testing Strategy. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Overall Testing Strategy section]
+
+Replit Development & Testing Strategy for Story 1.3:
+
+The UI part (st.text_input for AD path) is fully implementable and visually testable in Replit.
+The get_computers_from_ad function in src/core_logic/targets.py will be written with the sys.platform check. In Replit, it will log a warning and return an empty list or a mock list to allow UI flow testing.
+Unit tests for get_computers_from_ad (with COM objects mocked) can be written and run in Replit.
+Full integration testing of AD enumeration must be performed in a Windows environment that can authenticate and query Active Directory. This requirement will be noted in the README.md and testing documentation.
+This approach allows for the development of the non-Windows-specific parts in Replit, with clear guidance for testing the Windows-dependent functionality.

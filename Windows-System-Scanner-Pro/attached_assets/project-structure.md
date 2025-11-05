@@ -1,0 +1,2 @@
+Source Section(s) from Architecture Document: The entire "Project Structure" section, including the ASCII diagram and any notes. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Project Structure section]
+Content Focus: The defined monorepo folder structure.

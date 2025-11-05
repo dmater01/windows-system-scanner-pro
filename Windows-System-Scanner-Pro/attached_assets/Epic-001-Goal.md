@@ -1,0 +1,2 @@
+Epic 0: Project Foundation
+Goal: To establish the essential technical scaffolding, development environment, and core configurations for the "Windows System Scanner Pro" project, enabling subsequent feature development.

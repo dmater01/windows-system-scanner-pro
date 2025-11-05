@@ -1,0 +1,2 @@
+Source Section(s) from Architecture Document: The entire "Definitive Tech Stack Selections" section, including the table and the "License Note." [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Definitive Tech Stack Selections section]
+Content Focus: List of all chosen technologies, versions, and justifications.

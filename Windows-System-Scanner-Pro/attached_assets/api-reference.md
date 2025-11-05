@@ -1,0 +1,2 @@
+Source Section(s) from Architecture Document: The entire "API Reference" section, including "External APIs Consumed (System-Level)" and the note about "Internal APIs Provided (Web APIs): None for MVP." [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md API Reference section]
+Content Focus: Details on WMI, Windows Registry, and ADSI access.

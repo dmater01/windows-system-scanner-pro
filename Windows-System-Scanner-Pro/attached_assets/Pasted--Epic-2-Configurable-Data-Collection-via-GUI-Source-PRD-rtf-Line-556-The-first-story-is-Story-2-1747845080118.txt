@@ -1,0 +1,65 @@
+ Epic 2: Configurable Data Collection via GUI. [Source: PRD.rtf Line 556]
+The first story is Story 2.1: Configure WMI Data Collection Options via GUI. [Source: PRD.rtf Line 557]
+
+Goal: Allow the System Engineer to select specific WMI data categories (like applications, BIOS, services) through checkboxes in the GUI to customize the scan.
+
+Here’s my approach to implementing Story 2.1 in our Replit project:
+
+1. Define WMI Options Structure in src/config.py (AC1 part 1):
+* File: src/config.py
+* Actions: I will define the WMI_OPTIONS dictionary. This structure will store the user-friendly description for each WMI option, the corresponding command-line argument letter that the underlying sydi_main.py logic expects (as per How-to-Use.rtf [Source: How-to-Use.rtf Line 14]), and whether it should be enabled by default.
+python # In src/config.py WMI_OPTIONS = { "applications": {"description": "Installed Applications", "cli_arg": "a", "default_enabled": True}, "bios": {"description": "BIOS Information", "cli_arg": "b", "default_enabled": True}, "datetime": {"description": "Date/Time Settings", "cli_arg": "c", "default_enabled": False}, "disk": {"description": "Disk Drives & Volumes", "cli_arg": "d", "default_enabled": True}, "environment": {"description": "Environment Variables", "cli_arg": "e", "default_enabled": False}, "hotfixes": {"description": "Hotfixes (QFE)", "cli_arg": "h", "default_enabled": True}, "लिसनिंग पोर्ट्स": {"description": "Listening Ports (TCP/UDP)", "cli_arg": "l", "default_enabled": False}, "memory": {"description": "Memory (Physical & Virtual)", "cli_arg": "m", "default_enabled": True}, "network": {"description": "Network Configuration", "cli_arg": "n", "default_enabled": True}, "processes": {"description": "Running Processes", "cli_arg": "p", "default_enabled": False}, "services": {"description": "System Services (all)", "cli_arg": "s", "default_enabled": False}, "shares": {"description": "Shared Folders", "cli_arg": "f", "default_enabled": False}, "startup": {"description": "Startup Commands", "cli_arg": "r", "default_enabled": False}, "uptime": {"description": "System Uptime", "cli_arg": "u", "default_enabled": True}, "userenv": {"description": "User Environment", "cli_arg": "v", "default_enabled": False}, # Add any other desired WMI options from SYDI's capabilities }
+(This list is based on common SYDI options; we can refine it).
+
+2. Implement UI for Dynamic WMI Option Selection (AC1 part 2, AC2):
+* File: src/app_gui.py
+* Actions:
+* I'll import WMI_OPTIONS from src.config.
+* In the Streamlit sidebar, under an "WMI Options" subheader [Source: UX_UI.txt Line 23, 65, 248], I will loop through WMI_OPTIONS.
+* For each option, I'll create an st.checkbox.
+* The state of these checkboxes will be stored in st.session_state.selected_wmi_options. This dictionary will be initialized using the default_enabled values from config.py if it doesn't already exist in the session state.
+```python
+# In src/app_gui.py (within the sidebar section)
+from src.config import WMI_OPTIONS # Assuming this path is correct for Replit
+
+        st.sidebar.subheader("WMI Options")
+        if 'selected_wmi_options' not in st.session_state:
+            st.session_state.selected_wmi_options = {
+                opt_key: details['default_enabled'] 
+                for opt_key, details in WMI_OPTIONS.items()
+            }
+
+        for opt_key, opt_details in WMI_OPTIONS.items():
+            # Create a unique key for each widget to maintain its state
+            widget_key = f"wmi_cb_{opt_key}"
+            st.session_state.selected_wmi_options[opt_key] = st.sidebar.checkbox(
+                opt_details['description'],
+                value=st.session_state.selected_wmi_options.get(opt_key, opt_details['default_enabled']), # Use .get for safety
+                key=widget_key
+            )
+        ```
+3. Prepare and Pass Selected WMI Options to Backend (AC3, AC4):
+* File: src/app_gui.py (logic associated with the "Run Scan" button from Story 2.3)
+* Actions:
+* When "Run Scan" is clicked, I will retrieve the st.session_state.selected_wmi_options.
+* I'll filter this to get only the options that are True (selected).
+* Then, I'll map these selected option keys to their corresponding cli_arg values from WMI_OPTIONS in config.py.
+* These cli_arg letters will be joined into a comma-separated string (e.g., "a,b,h").
+* This string will be passed as part of the ScanConfigurationData to the ScanOrchestrationService.
+* File: src/core_logic/scanner.py (within ScanOrchestrationService and potentially DataCollectionEngine)
+* Actions:
+* The ScanOrchestrationService will be modified to accept this WMI options string.
+* If the DataCollectionEngine (or the logic that calls sydi_main.py [Source: How-to-Use.rtf Line 6-19]) is invoked as a subprocess, this WMI option string will be added to the command using the -w flag (e.g., python sydi_main.py -t target -w a,b,h). [Source: How-to-Use.rtf Line 14]
+
+4. Testing WMI Option Selection:
+* Unit Tests:
+* I will write unit tests for any helper function created to transform the selected_wmi_options dictionary into the command-line argument string.
+* Manual UI Testing (in Replit for UI elements, Windows environment for full backend validation):
+* Verify all WMI options from config.py display correctly in the sidebar with their correct default enabled/disabled states.
+* Check and uncheck various options and ensure their state is reflected (can use a temporary st.write(st.session_state.selected_wmi_options) for debugging).
+* When a scan is run (this part requires testing against a Windows machine):
+* Select a minimal set of WMI options (e.g., only "BIOS"). Run the scan. Inspect the generated report to confirm only BIOS information (and any unavoidable default data from sydi_main.py) is present.
+* Select a more comprehensive set of options. Run the scan. Verify the report contains all selected categories of information.
+* Check logs to confirm the correct -w argument string is being passed to the backend.
+
+This approach ensures that users can flexibly choose which WMI data to collect, and these choices are correctly translated for the backend data collection process. The Replit environment is suitable for developing the UI and the Python logic for managing these options. Full validation of the data collection based on selected options will require testing against a Windows target.

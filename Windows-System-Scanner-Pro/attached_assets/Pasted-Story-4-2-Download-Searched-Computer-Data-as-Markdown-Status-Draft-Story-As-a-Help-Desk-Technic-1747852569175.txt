@@ -1,0 +1,54 @@
+Story 4.2: Download Searched Computer Data as Markdown
+Status: Draft
+Story
+As a Help Desk Technician, [Source: PRD.rtf Line 586]
+I want to be able to download the displayed search result for a single computer as a Markdown file [Source: PRD.rtf Line 586]
+so that I can easily save or share this specific information.
+Acceptance Criteria (ACs)
+When a search result (the JSON data for a single computer, obtained via Story 4.1) is currently displayed in the GUI's "Search Results Display" area, a "Download Search Result as Markdown" button is visible and active. [Source: PRD.rtf Line 587, UX_UI.txt Line 28, 69-70, 266]
+Clicking the "Download Search Result as Markdown" button triggers the conversion of the JSON data of the currently displayed computer into a well-formatted Markdown string, using the convert_computer_data_to_markdown function (developed in Story 3.3). [Source: PRD.rtf Line 588]
+Upon successful conversion, the application prompts the user's browser to download the generated Markdown content as a file. [Source: PRD.rtf Line 589]
+The suggested filename for the downloaded file is [hostname]_search_result.md, where [hostname] is the name of the computer whose data is being downloaded (extracted from the search result data). [Source: PRD.rtf Line 589]
+If no search result is currently displayed, or if the displayed result is a "no results found" message, the "Download Search Result as Markdown" button is not visible or is disabled.
+Tasks / Subtasks
+[ ] Task 1: Implement "Download Search Result as Markdown" Button in UI (AC1, AC5)
+[ ] 1.1. In src/app_gui.py, within the "Search Results Display" area (where the JSON data from Story 4.1 is shown), add an st.download_button widget. [Source: UX_UI.txt Line 28, 266]
+[ ] 1.2. This button should only be rendered and active if st.session_state.search_result_data contains valid data for a single computer (i.e., a successful search result is displayed).
+[ ] Task 2: Prepare Data and Convert to Markdown (AC2)
+[ ] 2.1. When the download button is about to be rendered (or its data parameter is being prepared):
+Retrieve the computer_data dictionary from st.session_state.search_result_data.
+Extract the computer_name (which is the top-level key of the st.session_state.search_result_data if it holds the single computer object, or needs to be reliably obtained from the computer_data dictionary itself if search_result_data is just the value part). Developer Note: Clarify how computer_name is reliably obtained from the search result for filename generation.
+Call the existing convert_computer_data_to_markdown(computer_data, computer_name) function from src/core_logic/reporting.py (developed in Story 3.3) to get the Markdown string.
+[ ] Task 3: Configure and Enable st.download_button (AC3, AC4)
+[ ] 3.1. Set the label for the st.download_button to "Download Search Result as Markdown".
+[ ] 3.2. Set the data parameter to the Markdown string returned by the convert_computer_data_to_markdown function.
+[ ] 3.3. Dynamically generate the file_name parameter as f"{computer_name}_search_result.md". Ensure computer_name is sanitized if it could contain characters invalid for filenames (though standard hostnames are generally safe).
+[ ] 3.4. Set the mime parameter to "text/markdown".
+[ ] Task 4: Error Handling for Download Process
+[ ] 4.1. Add robust checks to ensure st.session_state.search_result_data is valid and contains the expected structure before attempting data extraction or conversion.
+[ ] 4.2. If data is missing or the conversion to Markdown fails unexpectedly (though errors should ideally be handled within the reused conversion function), display an appropriate st.error message in the UI.
+[ ] Task 5: Testing Download Functionality
+[ ] 5.1. Manual UI Testing:
+After performing a successful search (Story 4.1) that displays a computer's data:
+Verify the "Download Search Result as Markdown" button is visible and active.
+Click the button. Verify the browser initiates a download.
+Verify the suggested filename is correct (e.g., ACTUALHOSTNAME_search_result.md).
+Open the downloaded .md file and meticulously check its content and formatting against the displayed JSON data and the expected output of the convert_computer_data_to_markdown function.
+Verify the download button is hidden or disabled if no search result is currently displayed or if a "no results found" message is shown.
+[ ] 5.2. Unit Testing (for any new helper logic):
+If any new helper functions are created specifically for this story (e.g., for extracting computer_name from the search result structure, or sanitizing it for filenames), ensure they have unit tests. The core Markdown conversion is already tested in Story 3.3.
+Dev Technical Guidance
+UI Element (src/app_gui.py):
+Use st.download_button(...) placed logically near the displayed search result (from Story 4.1). Its visibility should be conditional on st.session_state.search_result_data being populated with valid data.
+Data Source: The primary data for conversion is st.session_state.search_result_data. Ensure this state reliably holds the JSON object for the single, currently displayed searched computer.
+Reusing Markdown Conversion:
+Call the convert_computer_data_to_markdown function from src/core_logic/reporting.py (developed in Story 3.3). No need to re-implement this logic.
+Ensure you can reliably extract the computer_name to pass to this function for use as the top-level heading in the Markdown. If st.session_state.search_result_data is structured as { "HOSTNAME": { ... wmi ... } }, then computer_name is list(st.session_state.search_result_data.keys())[0] and computer_data is list(st.session_state.search_result_data.values())[0].
+Streamlit st.download_button:
+Key parameters: label, data (the string content to download), file_name, mime.
+The data parameter must be prepared before the button is rendered if its content depends on the current state.
+References:
+PRD Section: "Epic 4: Data Analysis & Export (Basic)". [Source: PRD.rtf Line 581]
+UI/UX Specification: Section "3. Information Architecture (IA)" (for Results & Analysis Area). [Source: UX_UI.txt Line 36, 68-70, 262-267, 678-679]
+Architecture Document: "Data Search/Filter Module," "Report Generation Service" (as it contains the Markdown conversion logic). [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Component View section]
+Story 3.3 for the convert_computer_data_to_markdown function. 

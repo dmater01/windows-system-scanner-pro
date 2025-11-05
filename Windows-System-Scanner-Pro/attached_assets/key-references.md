@@ -1,0 +1,2 @@
+Source Section(s) from Architecture Document: The entire "Key Reference Documents" section. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Key Reference Documents section]
+Content Focus: A list of primary documents guiding the project.

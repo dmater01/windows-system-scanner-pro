@@ -1,0 +1,2 @@
+Source Section(s) from Architecture Document: The entire "Infrastructure and Deployment Overview" section, distinct from environment-vars.md. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Infrastructure and Deployment Overview section]
+Content Focus: Details on the deployment model, server environment, running the application, access, output/log storage, and MVP rollback strategy.

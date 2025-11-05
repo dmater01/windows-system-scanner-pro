@@ -1,0 +1,54 @@
+Story 3.3: Generate Individual Markdown Reports
+Status: Draft
+Story
+As a System Engineer, [Source: PRD.rtf Line 575]
+I want the application to generate a Markdown report for each successfully scanned computer [Source: PRD.rtf Line 575]
+when Markdown output is selected. [Source: PRD.rtf Line 575]
+Acceptance Criteria (ACs)
+If "Markdown" was selected as the "Export Format" (during scan configuration - Story 2.3), an individual Markdown (.md) file is created in the output_files/ directory for each computer that was successfully scanned. [Source: PRD.rtf Line 576]
+The filename for each Markdown report is the hostname of the respective scanned computer, appended with a .md extension (e.g., HOSTNAME1.md). [Source: PRD.rtf Line 576]
+Each Markdown report contains the collected system information for that specific computer, formatted in a human-readable way using Markdown syntax (e.g., headings for sections, bullet points for lists, key-value pairs). This formatting should be achieved by utilizing or adapting logic similar to the convert_to_markdown(data, header_level=1) function demonstrated in the wmi_replace_gui_sydi-wrapper_II.py script. [Source: PRD.rtf Line 577, wmi_replace_gui_sydi-wrapper_II.py]
+No Markdown files are created for computers where the scan failed or which were unreachable (these failures are logged per Story 3.1).
+Feedback is provided to the UI as part of the overall scan summary (e.g., "X Markdown reports generated in [output_directory]") if Markdown export was selected. [Source: UX_UI.txt Line 136]
+Tasks / Subtasks
+[ ] Task 1: Develop/Adapt Markdown Conversion Function (AC3)
+[ ] 1.1. In src/core_logic/reporting.py, create or significantly adapt a function, e.g., convert_computer_data_to_markdown(computer_data: Dict[str, Any], computer_name: str) -> str.
+[ ] 1.2. This function should take the dictionary of collected data for a single computer and its name.
+[ ] 1.3. Implement recursive logic (similar to the example convert_to_markdown in wmi_replace_gui_sydi-wrapper_II.py [Source: wmi_replace_gui_sydi-wrapper_II.py]) to traverse the nested dictionary/list structure of computer_data.
+[ ] 1.4. Format keys as Markdown headings (e.g., # Computer Name, ## WMI Data, ### BIOS Information, #### Manufacturer: Dell) adjusting header_level appropriately for nesting.
+[ ] 1.5. Format list items as Markdown bullet points.
+[ ] 1.6. Format simple key-value pairs clearly (e.g., "Key: Value").
+[ ] 1.7. Ensure the function returns a single, well-formatted Markdown string.
+[ ] Task 2: Implement Markdown Report File Generation in ReportGenerationService (AC1, AC2, AC4)
+[ ] 2.1. In src/core_logic/reporting.py, create a function (e.g., generate_markdown_report_for_computer(computer_name: str, computer_data: Dict[str, Any], base_output_path: str)). [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Component View section]
+[ ] 2.2. This function will call convert_computer_data_to_markdown to get the Markdown content.
+[ ] 2.3. Construct the full output filename: os.path.join(base_output_path, f"{computer_name}.md"). Ensure computer_name is sanitized for use as a filename if it might contain invalid characters (though hostnames usually don't).
+[ ] 2.4. Write the generated Markdown string to this file. Ensure the output_files/ directory exists. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Project Structure section]
+[ ] 2.5. Handle potential IOError during file writing and propagate errors. [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Error Handling Strategy section]
+[ ] Task 3: Integrate Markdown Report Generation into Scan Workflow (AC1, AC5)
+[ ] 3.1. Modify the ScanOrchestrationService (in src/core_logic/scanner.py):
+After successfully processing each individual computer:
+Check if the selected export format (from st.session_state) was "Markdown".
+If yes, call the generate_markdown_report_for_computer function with the specific computer's name, its collected data, and the path to output_files/.
+Log the successful creation of each Markdown report or any errors during its generation.
+[ ] 3.2. The ScanOrchestrationService should also collect information (e.g., a count of successfully generated MD files) to provide summary feedback to the UI.
+[ ] Task 4: Testing Markdown Report Generation
+[ ] 4.1. Unit Tests (for reporting.py):
+Test convert_computer_data_to_markdown with varied nested dictionary/list sample data. Assert that the output Markdown string has correct heading levels, bullet points, and key-value formatting.
+Test generate_markdown_report_for_computer: Verify correct filename generation, successful file writing, and error handling for IOError.
+[ ] 4.2. Integration/Manual Testing:
+Perform a scan selecting "Markdown" output for one or more test computers.
+Verify that individual .md files (e.g., HOSTNAME1.md, HOSTNAME2.md) are created in the output_files/ directory for each successfully scanned machine.
+Inspect the content of the Markdown files for accurate data representation and readable formatting.
+Confirm no Markdown files are created for scans that failed for a particular host.
+Verify that the UI provides appropriate summary feedback about the generated Markdown files.
+Dev Technical Guidance
+Markdown Conversion Logic (src/core_logic/reporting.py):
+The recursive function convert_to_markdown(data, header_level=1) from wmi_replace_gui_sydi-wrapper_II.py [Source: wmi_replace_gui_sydi-wrapper_II.py] provides a strong starting point. Ensure it's adapted to handle the specific structure of the collected computer data.
+Pay attention to how different data types (strings, numbers, lists, nested dictionaries) are rendered into Markdown. For example, lists should become bullet points, dictionary keys could become subheadings or bolded text.
+File Naming: Ensure hostnames are sanitized if necessary to create valid filenames (e.g., replacing characters not allowed in filenames, though standard hostnames should be safe).
+Iterative File Creation: Unlike the consolidated JSON report, Markdown reports are generated per successfully scanned computer. This logic should be placed within the loop that processes each target in the ScanOrchestrationService.
+References:
+PRD Section: "Epic 3: Scan Execution, Feedback, and Reporting". [Source: PRD.rtf Line 567]
+Architecture Document: "Report Generation Service," "Data Models," "Project Structure." [Source: Windows-System-Scanner-Pro_Architecture_v0.2.md Component View section, Data Models section, Project Structure section]
+wmi_replace_gui_sydi-wrapper_II.py for the example convert_to_markdown function. [Source: wmi_replace_gui_sydi-wrapper_II.py]

@@ -1,0 +1,552 @@
+{
+    "bhbackup01": {
+        "target": "bhbackup01",
+        "timestamp": "2025-09-17T15:01:01.190385",
+        "wmi_data": {
+            "s": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "Name": "bhbackup01",
+                        "Manufacturer": "SimuCorp",
+                        "Model": "VirtualSystem"
+                    }
+                ]
+            },
+            "o": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "Caption": "Simulated OS for bhbackup01",
+                        "Version": "10.0.SIMULATED",
+                        "OSArchitecture": "64-bit (Simulated)"
+                    }
+                ]
+            },
+            "p": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Processor"
+                    }
+                ]
+            },
+            "m": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_PhysicalMemory"
+                    }
+                ]
+            },
+            "d": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_DiskDrive"
+                    }
+                ]
+            },
+            "l": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_LogicalDisk"
+                    }
+                ]
+            },
+            "n": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_NetworkAdapter"
+                    }
+                ]
+            },
+            "c": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_NetworkAdapterConfiguration"
+                    }
+                ]
+            },
+            "b": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_BIOS"
+                    }
+                ]
+            },
+            "a": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Product"
+                    }
+                ]
+            },
+            "u": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_StartupCommand"
+                    }
+                ]
+            },
+            "v": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Service"
+                    }
+                ]
+            },
+            "r": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Process"
+                    }
+                ]
+            },
+            "h": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Share"
+                    }
+                ]
+            },
+            "e": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Environment"
+                    }
+                ]
+            },
+            "y": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_SecuritySetting"
+                    }
+                ]
+            },
+            "g": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_NTEventlogFile"
+                    }
+                ]
+            },
+            "t": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_TimeZone"
+                    }
+                ]
+            }
+        },
+        "registry_data": {
+            "winver": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Windows Version Information on bhbackup01"
+                }
+            },
+            "uninstall": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Installed Programs (Uninstall Key) on bhbackup01"
+                }
+            },
+            "hklm_run": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Startup Items (HKLM) on bhbackup01"
+                }
+            },
+            "hkcu_run": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Startup Items (HKCU) on bhbackup01"
+                }
+            },
+            "env": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Environment Variables on bhbackup01"
+                }
+            },
+            "netif": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Network Interfaces Configuration on bhbackup01"
+                }
+            },
+            "netparams": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Network Settings on bhbackup01"
+                }
+            },
+            "drivers": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Installed Drivers on bhbackup01"
+                }
+            },
+            "hwprofiles": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Hardware Profiles on bhbackup01"
+                }
+            },
+            "inet": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Internet Settings on bhbackup01"
+                }
+            },
+            "secprov": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Security Providers on bhbackup01"
+                }
+            },
+            "services": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Services Configuration on bhbackup01"
+                }
+            },
+            "defender": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Windows Defender Settings on bhbackup01"
+                }
+            },
+            "components": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Installed Components on bhbackup01"
+                }
+            }
+        },
+        "errors": [
+            "WMI Connection Error (cimv2): WMI Connection COM Error to root\\cimv2: HRESULT: -0x7ffdfff7, Source: SWbemLocator, Detail: Access is denied. "
+        ]
+    },
+    "bhbackup02": {
+        "target": "bhbackup02",
+        "timestamp": "2025-09-17T15:01:01.369763",
+        "wmi_data": {
+            "s": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "Name": "bhbackup02",
+                        "Manufacturer": "SimuCorp",
+                        "Model": "VirtualSystem"
+                    }
+                ]
+            },
+            "o": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "Caption": "Simulated OS for bhbackup02",
+                        "Version": "10.0.SIMULATED",
+                        "OSArchitecture": "64-bit (Simulated)"
+                    }
+                ]
+            },
+            "p": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Processor"
+                    }
+                ]
+            },
+            "m": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_PhysicalMemory"
+                    }
+                ]
+            },
+            "d": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_DiskDrive"
+                    }
+                ]
+            },
+            "l": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_LogicalDisk"
+                    }
+                ]
+            },
+            "n": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_NetworkAdapter"
+                    }
+                ]
+            },
+            "c": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_NetworkAdapterConfiguration"
+                    }
+                ]
+            },
+            "b": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_BIOS"
+                    }
+                ]
+            },
+            "a": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Product"
+                    }
+                ]
+            },
+            "u": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_StartupCommand"
+                    }
+                ]
+            },
+            "v": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Service"
+                    }
+                ]
+            },
+            "r": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Process"
+                    }
+                ]
+            },
+            "h": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Share"
+                    }
+                ]
+            },
+            "e": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_Environment"
+                    }
+                ]
+            },
+            "y": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_SecuritySetting"
+                    }
+                ]
+            },
+            "g": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_NTEventlogFile"
+                    }
+                ]
+            },
+            "t": {
+                "status": "collected",
+                "count": 1,
+                "data": [
+                    {
+                        "SimulatedProperty": "SimulatedValue for Win32_TimeZone"
+                    }
+                ]
+            }
+        },
+        "registry_data": {
+            "winver": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Windows Version Information on bhbackup02"
+                }
+            },
+            "uninstall": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Installed Programs (Uninstall Key) on bhbackup02"
+                }
+            },
+            "hklm_run": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Startup Items (HKLM) on bhbackup02"
+                }
+            },
+            "hkcu_run": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Startup Items (HKCU) on bhbackup02"
+                }
+            },
+            "env": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Environment Variables on bhbackup02"
+                }
+            },
+            "netif": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Network Interfaces Configuration on bhbackup02"
+                }
+            },
+            "netparams": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Network Settings on bhbackup02"
+                }
+            },
+            "drivers": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Installed Drivers on bhbackup02"
+                }
+            },
+            "hwprofiles": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Hardware Profiles on bhbackup02"
+                }
+            },
+            "inet": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Internet Settings on bhbackup02"
+                }
+            },
+            "secprov": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Security Providers on bhbackup02"
+                }
+            },
+            "services": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Services Configuration on bhbackup02"
+                }
+            },
+            "defender": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Windows Defender Settings on bhbackup02"
+                }
+            },
+            "components": {
+                "status": "collected",
+                "count": 1,
+                "values": {
+                    "SimulatedValueName": "Simulated Value for Installed Components on bhbackup02"
+                }
+            }
+        },
+        "errors": [
+            "WMI Connection Error (cimv2): WMI Connection COM Error to root\\cimv2: HRESULT: -0x7ffdfff7, Source: SWbemLocator, Detail: Access is denied. "
+        ]
+    }
+}

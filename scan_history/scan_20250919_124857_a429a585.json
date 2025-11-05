@@ -1,0 +1,51 @@
+{
+  "scan_id": "20250919_124857_a429a585",
+  "timestamp": "2025-09-19T12:48:57.437986",
+  "duration_seconds": 2.428214,
+  "configuration": {
+    "scan_local_machine": true,
+    "scan_remote_machines": false,
+    "target_source": null,
+    "targets": [],
+    "credentials": {
+      "password": "****"
+    },
+    "wmi_options": [
+      "s",
+      "o",
+      "p",
+      "m",
+      "d",
+      "l",
+      "n",
+      "c"
+    ],
+    "registry_options": [
+      "winver",
+      "uninstall",
+      "hklm_run"
+    ],
+    "output_format": "json",
+    "output_filename": "scan_report",
+    "include_timestamp": true,
+    "output_dir": "output_files"
+  },
+  "report_paths": {
+    "json_consolidated_raw": "output_files\\20250919_124857_a429a585\\scan_report_consolidated_raw.json",
+    "json": "output_files\\20250919_124857_a429a585\\scan_report_consolidated_detailed.json"
+  },
+  "output_format": "json",
+  "targets": {
+    "total": 1,
+    "successful": 1,
+    "failed": 0,
+    "target_list": [
+      "localhost"
+    ]
+  },
+  "results_summary": {
+    "total_targets": 1,
+    "successful_targets": 1,
+    "targets_with_errors": 0
+  }
+}

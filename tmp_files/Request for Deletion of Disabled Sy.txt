@@ -1,0 +1,46 @@
+Request for Deletion of Disabled Systems on Dell AIops Portal
+
+Dear [Support Team],
+
+I am writing to request the removal of several disabled systems from the Dell AIops Portal. I have identified these systems and would like to ensure 
+that they are properly removed from the portal before proceeding with any further actions.
+
+The disabled systems include:
+
+
+System #1 
+Name: ISC-DellUnity380F; 
+Model: Unity 380F
+Type: Storage System 
+Identifier: APM00213300035
+Site Name: NORTH BROWARD HOSPITAL DISTRICT
+Location ID: 28681739189403
+Location FORT LAUDERDALE, FL
+
+
+System #2
+Name: isc-unity6243; 
+Model: Unity 400
+Type: Storage System 
+Identifier: APM00171616253
+Site Nam: NORTH BROWARD HOSPITAL DISTRICT
+Location ID: 28681739189403
+Location FORT LAUDERDALE, FL
+
+
+System #3
+Name: TER-DD93-457; 
+Model: DD9900
+Type: Storage System 
+Identifier: APM00214913024
+Site Name: NORTH BROWARD HOSPITAL DISTRICT
+Location ID: 3613827365
+Location MIAMI, FL
+
+
+I would like to request that these systems be disabled or removed from the portal as soon as possible. If there are any additional steps or requirements for this process, please let me know.
+
+Thank you for your assistance in resolving this issue.
+
+Best regards,
+[Your Name]
